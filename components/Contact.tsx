@@ -7,7 +7,6 @@ export default function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -31,32 +30,23 @@ export default function Contact() {
     return () => observer.disconnect();
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setFailed(false);
-    try {
-      const res = await fetch('https://formsubmit.co/ajax/coo@7mholdings.co.uk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          _subject: 'St James House website enquiry',
-          _template: 'table',
-          name: form.name,
-          company: form.company,
-          email: form.email,
-          investorType: form.investorType,
-          message: form.message,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || String(data.success) !== 'true') throw new Error(data.message);
-      setSubmitted(true);
-    } catch {
-      setFailed(true);
-    } finally {
-      setSubmitting(false);
-    }
+
+    const subject = 'St James House website enquiry';
+    const body = [
+      `Name: ${form.name}`,
+      `Company / Organisation: ${form.company || 'Not provided'}`,
+      `Email: ${form.email}`,
+      `Investor Type: ${form.investorType || 'Not provided'}`,
+      '',
+      'Message:',
+      form.message || 'No message provided',
+    ].join('\n');
+
+    window.location.href = `mailto:coo@7mholdings.co.uk?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSubmitted(true);
   };
 
   const inputStyle = {
@@ -273,11 +263,12 @@ export default function Contact() {
                   <CheckCircle size={28} style={{ color: '#4CAF50' }} />
                 </div>
                 <h3 className="font-serif text-3xl mb-3" style={{ color: '#FFFFFF' }}>
-                  Enquiry Received
+                  Your Email Is Ready
                 </h3>
                 <p className="text-sm leading-relaxed max-w-sm" style={{ color: '#B8B8B8' }}>
-                  Thank you for your interest in St James House PBSA. A member of the team
-                  will email you the brochure shortly.
+                  Your email app should open with your enquiry addressed to{' '}
+                  <a href="mailto:coo@7mholdings.co.uk" style={{ color: '#C7A76C' }}>coo@7mholdings.co.uk</a>.
+                  Please send the prepared message from your email app to complete your enquiry.
                 </p>
               </div>
             ) : (
@@ -365,29 +356,16 @@ export default function Contact() {
 
                   <button
                     type="submit"
-                    disabled={submitting}
                     className="btn-gold w-full flex items-center justify-center gap-3 py-4 text-sm tracking-widest uppercase font-semibold transition-all duration-300"
                     style={{
-                      background: submitting ? 'rgba(199,167,108,0.7)' : '#C7A76C',
+                      background: '#C7A76C',
                       color: '#0B0B0B',
                       border: 'none',
-                      cursor: submitting ? 'not-allowed' : 'pointer',
+                      cursor: 'pointer',
                     }}
                   >
-                    {submitting ? (
-                      <>
-                        <div
-                          className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"
-                          style={{ borderColor: '#0B0B0B', borderTopColor: 'transparent' }}
-                        />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={14} />
-                        Send Enquiry
-                      </>
-                    )}
+                    <Send size={14} />
+                    Continue in Email App
                   </button>
 
                   {failed && (
